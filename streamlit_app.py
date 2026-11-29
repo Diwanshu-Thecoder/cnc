@@ -21,68 +21,61 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container {max-width: 1440px; padding-top: 1.4rem; padding-bottom: 3.5rem;}
-    [data-testid="stAppViewContainer"] {background: #f5f3ee;}
+    .block-container {max-width: 1500px; padding-top: 1rem; padding-bottom: 3rem;}
+    [data-testid="stAppViewContainer"] {background: #f2f4f6;}
     [data-testid="stHeader"] {background: transparent;}
     [data-testid="stToolbar"] {right: 1rem;}
-    h1, h2, h3 {letter-spacing: -.035em; color: #1b2c3a;}
-    h1 {font-size: 2.45rem !important;}
-    h2 {font-size: 1.65rem !important;}
-    p, label, .stCaption {color: #59666d;}
-    div[data-testid="stRadio"] > label {font-weight: 650; color: #283945;}
+    h1, h2, h3 {letter-spacing: -.025em; color: #172733;}
+    h1 {font-size: 2.05rem !important; margin: .25rem 0 .15rem !important;}
+    h2 {font-size: 1.5rem !important;}
+    p, label, .stCaption {color: #52616c;}
+    div[data-testid="stRadio"] > label {font-weight: 650; color: #253744;}
     div[role="radiogroup"] {gap: .4rem;}
     div[role="radiogroup"] label {
-        background: #eeece6; border: 1px solid #dedbd2; border-radius: 10px;
-        padding: .46rem .8rem; transition: all .15s ease;
+        background: #e9edf0; border: 1px solid #d5dde2; border-radius: 8px;
+        padding: .42rem .72rem; transition: all .15s ease;
     }
     div[role="radiogroup"] label:has(input:checked) {
-        background: #b85f2d; border-color: #b85f2d; color: #fff;
+        background: #b9602c; border-color: #b9602c; color: #fff;
     }
     div[data-testid="stFormSubmitButton"] button, .stButton button, .stDownloadButton button {
         border-radius: 10px; font-weight: 650; min-height: 2.8rem;
     }
     input, textarea, [data-baseweb="select"] > div {border-radius: 9px !important;}
-    [data-testid="stDataFrame"] {border: 1px solid #e1ddd3; border-radius: 12px; overflow: hidden;}
+    [data-testid="stDataFrame"] {border: 1px solid #d8e0e5; border-radius: 10px; overflow: hidden;}
     [data-testid="stMetric"] {
         background: #fff;
-        border: 1px solid #e6e1d8;
-        border-radius: 14px;
-        padding: 1rem 1.1rem;
-        box-shadow: 0 3px 14px rgba(34, 43, 50, .035);
+        border: 1px solid #dbe2e7;
+        border-radius: 12px;
+        padding: .9rem 1rem;
+        box-shadow: 0 2px 8px rgba(24, 42, 54, .035);
     }
     [data-testid="stVerticalBlockBorderWrapper"] {
-        border-color: #e3ded4;
-        border-radius: 18px;
+        border-color: #dbe2e7;
+        border-radius: 14px;
         background: #ffffff;
-        box-shadow: 0 5px 22px rgba(34, 43, 50, .04);
+        box-shadow: 0 3px 14px rgba(24, 42, 54, .035);
     }
-    .dss-hero {
-        background: linear-gradient(112deg, #172a3a 0%, #203d50 62%, #315366 100%);
-        border-radius: 24px; padding: 1.7rem 2rem 1.55rem; color: white;
-        margin: .35rem 0 1.2rem; box-shadow: 0 12px 34px rgba(23, 42, 58, .17);
-    }
-    .dss-hero-kicker {font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
-        color: #f0bd91; font-weight: 700; margin-bottom: .55rem;}
-    .dss-hero-title {font-size: 2rem; line-height: 1.16; letter-spacing: -.04em;
-        font-weight: 740; color: #fff; margin: 0;}
-    .dss-hero-copy {color: #dce4e8; margin: .5rem 0 0; font-size: .98rem;}
-    .dss-brand {font-weight: 700; color: #163047; margin: 0;}
+    .dss-topbar {background:#172733;border-radius:12px;padding:.95rem 1.2rem;color:#fff;margin-bottom:.8rem;}
+    .dss-topbar-title {font-weight:750;font-size:1.05rem;letter-spacing:.01em;color:#fff;}
+    .dss-topbar-sub {font-size:.76rem;color:#bcc8cf;margin-top:.15rem;}
     .dss-tag {
         display: inline-block;
-        color: #fff3e9;
-        background: rgba(255,255,255,.12);
-        border: 1px solid rgba(255,255,255,.18);
-        padding: .3rem .65rem;
+        color: #ffe8d6;
+        background: rgba(185,96,44,.2);
+        border: 1px solid rgba(238,165,119,.38);
+        padding: .28rem .58rem;
         border-radius: 999px;
-        font-size: .8rem;
+        font-size: .72rem;
         font-weight: 600;
     }
     .dss-muted {color: #5c6d7a;}
-    .dss-step {color:#b85f2d;font-size:.76rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;}
-    .dss-result-number {font-size:3.4rem;line-height:1;font-weight:760;letter-spacing:-.055em;color:#ad572b;}
+    .dss-step {color:#a75529;font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;}
+    .dss-result-number {font-size:3.25rem;line-height:1;font-weight:760;letter-spacing:-.05em;color:#a75529;}
     .dss-result-unit {font-size:1rem;color:#65717a;font-weight:600;margin-left:.35rem;}
-    .dss-note {background:#f8f1e9;border-left:3px solid #c66b37;padding:.7rem .85rem;
-        border-radius:0 9px 9px 0;color:#5c5147;font-size:.9rem;}
+    .dss-note {background:#f7f1eb;border-left:3px solid #b9602c;padding:.65rem .8rem;
+        border-radius:0 8px 8px 0;color:#53483f;font-size:.86rem;}
+    .dss-micro {font-size:.78rem;color:#61717a;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -127,28 +120,43 @@ def valid_calibration_date(value: str) -> bool:
         return False
 
 
-def qualifies(run: dict) -> bool:
+def eligibility_reasons(run: dict) -> list[str]:
     outcome = run.get("outcome", {})
     context = run.get("context", {})
     elapsed = run["inputs"].get("Elapsed_Time_s", 0)
     accepted = outcome.get("accepted_parts", 0)
-    return bool(
-        accepted > 0
-        and outcome.get("total_parts", 0) >= accepted
-        and outcome.get("quality_rule")
-        and outcome.get("quality_status") == "pass"
-        and outcome.get("required_rate", 0) > 0
-        and (outcome.get("boundary_energy_Wh") or 0) > 0
-        and elapsed > 0
-        and accepted * 3600 / elapsed >= outcome["required_rate"]
-        and all(
-            context.get(key)
-            for key in (
-                "material", "tool", "workpiece", "coolant", "machine_state",
-                "boundary", "meter", "calibration_date", "run_id",
-            )
-        )
-    )
+    total = outcome.get("total_parts", 0)
+    reasons = []
+    if accepted <= 0:
+        reasons.append("Enter at least one accepted part")
+    if total < accepted:
+        reasons.append("Accepted parts exceed total parts")
+    if not outcome.get("quality_rule"):
+        reasons.append("Enter the quality rule")
+    if outcome.get("quality_status") != "pass":
+        reasons.append("Quality result must be Pass")
+    required_rate = outcome.get("required_rate", 0)
+    if required_rate <= 0:
+        reasons.append("Enter a required output above zero")
+    if (outcome.get("boundary_energy_Wh") or 0) <= 0:
+        reasons.append("Enter measured boundary energy")
+    if elapsed <= 0:
+        reasons.append("Elapsed time must be above zero")
+    elif accepted > 0 and required_rate > 0 and accepted * 3600 / elapsed < required_rate:
+        reasons.append("Measured output is below the required rate")
+    context_labels = {
+        "material": "material / grade", "tool": "tool ID / condition", "workpiece": "workpiece / part",
+        "coolant": "coolant state", "machine_state": "machine state", "boundary": "measurement boundary",
+        "meter": "meter / sensor ID", "calibration_date": "calibration date", "run_id": "run ID",
+    }
+    missing = [label for key, label in context_labels.items() if not context.get(key)]
+    if missing:
+        reasons.append("Complete traceability: " + ", ".join(missing))
+    return reasons
+
+
+def qualifies(run: dict) -> bool:
+    return not eligibility_reasons(run)
 
 
 def same_context(group: list[dict]) -> bool:
@@ -191,13 +199,19 @@ def matched_groups(scenarios: list[dict]) -> list[list[dict]]:
     return groups
 
 
-st.markdown(
-    '<section class="dss-hero"><div class="dss-hero-kicker">CNC ENERGY · DECISION SUPPORT</div>'
-    '<div class="dss-hero-title">Find the energy picture<br>behind every machine run.</div>'
-    '<div class="dss-hero-copy">Estimate component energy, record measured outcomes, and compare like-for-like runs.</div>'
-    '<div style="margin-top:1rem"><span class="dss-tag">RESEARCH PROTOTYPE</span></div></section>',
-    unsafe_allow_html=True,
-)
+brand, status = st.columns([4, 2])
+with brand:
+    st.markdown(
+        '<div class="dss-topbar"><div class="dss-topbar-title">CNC ENERGY DECISION SUPPORT</div>'
+        '<div class="dss-topbar-sub">Operator workspace · component energy study</div></div>',
+        unsafe_allow_html=True,
+    )
+with status:
+    st.markdown(
+        '<div class="dss-topbar" style="text-align:right"><span class="dss-tag">RESEARCH MODEL</span>'
+        '<div class="dss-topbar-sub" style="margin-top:.45rem">Manual data · no machine connection</div></div>',
+        unsafe_allow_html=True,
+    )
 
 page = st.radio(
     "Workflow",
@@ -207,6 +221,11 @@ page = st.radio(
     key="page_nav",
 )
 st.divider()
+
+state_a, state_b, state_c = st.columns([1, 1, 2])
+state_a.metric("Research model", "Loaded", help="Research estimators loaded for this session.")
+state_b.metric("Run records", len(st.session_state.scenarios))
+state_c.metric("Machine connection", "Not connected", help="This app has no live sensor feed or machine control.")
 
 
 if page == "Estimate":
@@ -230,9 +249,13 @@ if page == "Estimate":
             "Feed_Rate": "Feed setting (unit as recorded)",
         }
         values = {}
+        model_fields = list(model_info["features"])
+        context_fields = [field for field in model_info["bounds"] if field not in model_fields]
         with st.form("scenario_form", border=False):
+            st.markdown("**Model inputs**")
             input_columns = st.columns(2, gap="medium")
-            for index, (field, bounds) in enumerate(model_info["bounds"].items()):
+            for index, field in enumerate(model_fields):
+                bounds = model_info["bounds"][field]
                 low, high = bounds
                 default = min(max(20.0, low), high) if field == "Elapsed_Time_s" else low
                 step = 0.1 if field == "Feed_Rate" else 1.0
@@ -243,8 +266,22 @@ if page == "Estimate":
                         value=float(default), step=step,
                         key=f"input_{component}_{field}",
                     )
-                    use_note = "Model input" if field in model_info["features"] else "Context only for this model"
-                    st.caption(f"Study range {low:g}–{high:g} · {use_note}")
+                    st.caption(f"Observed study range: {low:g}–{high:g}")
+            if context_fields:
+                with st.expander("Additional settings · context only for this model", expanded=False):
+                    st.caption("These values are checked against study limits but do not change this model's prediction.")
+                    context_columns = st.columns(2, gap="medium")
+                    for index, field in enumerate(context_fields):
+                        low, high = model_info["bounds"][field]
+                        step = 0.1 if field == "Feed_Rate" else 1.0
+                        with context_columns[index % 2]:
+                            values[field] = st.number_input(
+                                field_labels.get(field, field),
+                                min_value=float(low), max_value=float(high),
+                                value=float(low), step=step,
+                                key=f"input_{component}_{field}",
+                            )
+                            st.caption(f"Observed study range: {low:g}–{high:g}")
             if "Elapsed_Time_s" in model_info["bounds"] and "Nominal_Time_s" in model_info["bounds"]:
                 st.caption("Elapsed time is the estimate duration. Nominal time is a separate machine setting.")
             submitted = st.form_submit_button(
@@ -272,6 +309,9 @@ if page == "Estimate":
             st.caption(
                 f"Cumulative energy · {latest['component']} · {latest['inputs']['Elapsed_Time_s']:g} seconds · "
                 f"{latest['energy_kWh']:.5f} kWh"
+            )
+            st.warning(
+                "Inputs are within individual observed study ranges. This does not confirm that the combined setting was tested."
             )
             chart = {
                 "Elapsed time (s)": [point[0] for point in latest["curve"]],
@@ -335,6 +375,7 @@ elif page == "Record a run":
             with left:
                 accepted = st.number_input("Accepted parts", min_value=0, step=1, value=0, key=f"accepted_{version}")
                 total = st.number_input("Total parts made", min_value=0, step=1, value=0, key=f"total_{version}")
+                run_id = st.text_input("Run / repetition ID", key=f"run_id_{version}")
             with middle:
                 quality_rule = st.text_input(
                     "Quality rule checked",
@@ -346,7 +387,7 @@ elif page == "Record a run":
                 )
             with right:
                 required_rate = st.number_input(
-                    "Minimum output (parts/hour)", min_value=0.0, step=1.0, value=0.0,
+                    "Required output (parts/hour)", min_value=0.0, step=1.0, value=0.0,
                     help="A value above zero is required for a constrained comparison.", key=f"required_rate_{version}"
                 )
                 measured_energy = st.number_input(
@@ -354,7 +395,7 @@ elif page == "Record a run":
                     help="The comparison uses measured energy, not the component model estimate.", key=f"measured_energy_{version}"
                 )
 
-            with st.expander("Run and measurement context", expanded=True):
+            with st.expander("Measurement traceability", expanded=False):
                 st.caption("Use the same descriptions for runs you intend to compare.")
                 one, two, three = st.columns(3, gap="large")
                 with one:
@@ -370,7 +411,6 @@ elif page == "Record a run":
                     calibration_date = st.text_input(
                         "Calibration date", placeholder="YYYY-MM-DD", key=f"calibration_date_{version}"
                     )
-                    run_id = st.text_input("Run / repetition ID", key=f"run_id_{version}")
             saved = st.form_submit_button("Save run", type="primary", use_container_width=True)
 
         if saved:
@@ -412,8 +452,22 @@ elif page == "Compare runs":
     eligible = sum(qualifies(run) for run in scenarios)
     metric_a, metric_b, metric_c = st.columns(3)
     metric_a.metric("Run records", len(scenarios))
-    metric_b.metric("Runs meeting comparison rules", eligible)
-    metric_c.metric("Matched sets", len(groups))
+    metric_b.metric("Eligible runs", eligible, help="Meets the entered quality, output, measurement, and traceability rules.")
+    metric_c.metric("Matched sets", len(groups), help="Two or more comparable measured runs with matching context.")
+
+    if scenarios:
+        with st.expander("Comparison eligibility by run"):
+            eligibility_rows = []
+            for run in scenarios:
+                reasons = eligibility_reasons(run)
+                eligibility_rows.append(
+                    {
+                        "Run": run.get("context", {}).get("run_id", "(no ID)"),
+                        "Status": "Eligible" if not reasons else "Needs attention",
+                        "What to fix": "Ready to compare" if not reasons else "; ".join(reasons),
+                    }
+                )
+            st.dataframe(eligibility_rows, width="stretch", hide_index=True)
 
     if groups:
         options = []
@@ -432,10 +486,14 @@ elif page == "Compare runs":
         difference = (1 - best_intensity / highest_intensity) * 100 if highest_intensity else 0.0
 
         st.success(
-            f"Lowest measured intensity in this set: **{best_intensity:.3f} Wh per accepted part**. "
-            f"It is {difference:.1f}% below the highest qualifying run in this matched set. "
-            "Validate again before adopting a setting."
+            f"Lowest observed intensity in this matched set: **{best_intensity:.3f} Wh per accepted part**. "
+            f"Run **{best['context']['run_id']}** is {difference:.1f}% below the highest qualifying run in this set. "
+            "Treat this as an observed result to validate, not an automatic machine recommendation."
         )
+        st.markdown("**Settings used in the lowest-intensity run**")
+        setting_cols = st.columns(max(1, len(best["inputs"])))
+        for column, (name, value) in zip(setting_cols, best["inputs"].items()):
+            column.metric(name.replace("_", " "), f"{value:g}")
         rows = []
         for run in group:
             outcome = run["outcome"]
@@ -469,6 +527,7 @@ elif page == "Compare runs":
 
     if scenarios:
         st.subheader("Run log")
+        st.warning("These records are held in this browser session only. Download the workbook before leaving or refreshing.")
         all_rows = []
         for run in scenarios:
             outcome = run.get("outcome", {})

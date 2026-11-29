@@ -13,7 +13,10 @@ st.set_page_config(page_title="CNC Energy DSS", page_icon="⚙️", layout="wide
 
 @st.cache_resource
 def load_dss():
-    return DSS(ROOT / "models")
+    model_dir = ROOT / "models"
+    if not (model_dir / "manifest.json").is_file():
+        model_dir = ROOT
+    return DSS(model_dir)
 
 try:
     dss = load_dss()

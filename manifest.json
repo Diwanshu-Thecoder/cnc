@@ -1,0 +1,34 @@
+{
+  "title": "Provisional CNC machine-tool component cumulative-energy DSS models",
+  "version": "Step15",
+  "target": "Cumulative_Integrated_Energy_Wh",
+  "units": "Wh",
+  "models": {
+    "X-axis": {
+      "name": "Time-only Linear",
+      "file": "x_axis_selected.joblib"
+    },
+    "Z-axis": {
+      "name": "Ridge",
+      "file": "z_axis_selected.joblib"
+    },
+    "Spindle": {
+      "name": "KNN",
+      "file": "spindle_selected.joblib"
+    }
+  },
+  "machine_scope": "Original study machine, same experiment setup only",
+  "validation": "Post-selection same-machine LOCO; not independent external validation",
+  "extrapolation_default": "blocked",
+  "duration_note": "Elapsed_Time_s is the actual time. A planned-time DSS estimate requires a realistic elapsed-duration assumption.",
+  "guard": "Maximum over nonnegative raw energy estimates up to requested time, enforce E(0)=0. Guard changes outputs and is scored separately.",
+  "uncertainty": "Results from one experimental machine; no calibrated prediction interval for new operating conditions",
+  "training_rows": {
+    "X-axis": 792,
+    "Z-axis": 935,
+    "Spindle": 1620
+  },
+  "python": "3.13.5",
+  "sklearn": "1.8.0",
+  "numpy": "2.3.5"
+}

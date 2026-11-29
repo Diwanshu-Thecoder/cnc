@@ -1,6 +1,17 @@
 # CNC Energy Decision Support
 
-Research prototype for predicting energy on the study machine and recording measured production outcomes.
+Research prototype for predicting component-labelled energy on the study machine and recording measured production outcomes.
+
+## App workflow
+
+The app is arranged as four work areas in the left navigation:
+
+1. **Estimate energy** — select X-axis, Z-axis, or spindle, enter a scenario within the observed marginal ranges, and view predicted cumulative energy and its curve.
+2. **Record a run** — attach measured production, quality, energy, and traceability information to the estimate.
+3. **Compare runs** — rank only matched measured runs by measured Wh per accepted part when the recorded quality and output requirements are met.
+4. **Study details** — review each model's inputs and the limits of the research evidence.
+
+The production comparison is based on values entered by the user. It does not optimize future machine settings or predict quality and throughput.
 
 ## Deploy free with Streamlit Community Cloud
 

@@ -22,54 +22,54 @@ st.markdown(
     """
     <style>
     .block-container {max-width: 1440px; padding-top: 1.4rem; padding-bottom: 3.5rem;}
-    [data-testid="stAppViewContainer"] {background: #edf2f2;}
+    [data-testid="stAppViewContainer"] {background: #f5f3ee;}
     [data-testid="stHeader"] {background: transparent;}
     [data-testid="stToolbar"] {right: 1rem;}
-    h1, h2, h3 {letter-spacing: -.035em; color: #142c35;}
+    h1, h2, h3 {letter-spacing: -.035em; color: #1b2c3a;}
     h1 {font-size: 2.45rem !important;}
     h2 {font-size: 1.65rem !important;}
-    p, label, .stCaption {color: #52666a;}
-    div[data-testid="stRadio"] > label {font-weight: 650; color: #20383e;}
+    p, label, .stCaption {color: #59666d;}
+    div[data-testid="stRadio"] > label {font-weight: 650; color: #283945;}
     div[role="radiogroup"] {gap: .4rem;}
     div[role="radiogroup"] label {
-        background: #e2e9e8; border: 1px solid #d2dcda; border-radius: 10px;
+        background: #eeece6; border: 1px solid #dedbd2; border-radius: 10px;
         padding: .46rem .8rem; transition: all .15s ease;
     }
     div[role="radiogroup"] label:has(input:checked) {
-        background: #173c3b; border-color: #173c3b; color: #fff;
+        background: #b85f2d; border-color: #b85f2d; color: #fff;
     }
     div[data-testid="stFormSubmitButton"] button, .stButton button, .stDownloadButton button {
         border-radius: 10px; font-weight: 650; min-height: 2.8rem;
     }
     input, textarea, [data-baseweb="select"] > div {border-radius: 9px !important;}
-    [data-testid="stDataFrame"] {border: 1px solid #dae3e2; border-radius: 12px; overflow: hidden;}
+    [data-testid="stDataFrame"] {border: 1px solid #e1ddd3; border-radius: 12px; overflow: hidden;}
     [data-testid="stMetric"] {
         background: #fff;
-        border: 1px solid #e1e8e6;
+        border: 1px solid #e6e1d8;
         border-radius: 14px;
         padding: 1rem 1.1rem;
-        box-shadow: 0 3px 14px rgba(22, 48, 54, .035);
+        box-shadow: 0 3px 14px rgba(34, 43, 50, .035);
     }
     [data-testid="stVerticalBlockBorderWrapper"] {
-        border-color: #dce5e3;
+        border-color: #e3ded4;
         border-radius: 18px;
         background: #ffffff;
-        box-shadow: 0 5px 22px rgba(22, 48, 54, .035);
+        box-shadow: 0 5px 22px rgba(34, 43, 50, .04);
     }
     .dss-hero {
-        background: linear-gradient(112deg, #153b3b 0%, #1d5551 62%, #2d7164 100%);
+        background: linear-gradient(112deg, #172a3a 0%, #203d50 62%, #315366 100%);
         border-radius: 24px; padding: 1.7rem 2rem 1.55rem; color: white;
-        margin: .35rem 0 1.2rem; box-shadow: 0 12px 34px rgba(15, 58, 55, .16);
+        margin: .35rem 0 1.2rem; box-shadow: 0 12px 34px rgba(23, 42, 58, .17);
     }
     .dss-hero-kicker {font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
-        color: #b8d7cc; font-weight: 700; margin-bottom: .55rem;}
+        color: #f0bd91; font-weight: 700; margin-bottom: .55rem;}
     .dss-hero-title {font-size: 2rem; line-height: 1.16; letter-spacing: -.04em;
         font-weight: 740; color: #fff; margin: 0;}
-    .dss-hero-copy {color: #d6e7df; margin: .5rem 0 0; font-size: .98rem;}
+    .dss-hero-copy {color: #dce4e8; margin: .5rem 0 0; font-size: .98rem;}
     .dss-brand {font-weight: 700; color: #163047; margin: 0;}
     .dss-tag {
         display: inline-block;
-        color: #e3f5ed;
+        color: #fff3e9;
         background: rgba(255,255,255,.12);
         border: 1px solid rgba(255,255,255,.18);
         padding: .3rem .65rem;
@@ -78,11 +78,11 @@ st.markdown(
         font-weight: 600;
     }
     .dss-muted {color: #5c6d7a;}
-    .dss-step {color:#8aa5a1;font-size:.76rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;}
-    .dss-result-number {font-size:3.4rem;line-height:1;font-weight:760;letter-spacing:-.055em;color:#173c3b;}
-    .dss-result-unit {font-size:1rem;color:#657878;font-weight:600;margin-left:.35rem;}
-    .dss-note {background:#f1f6f4;border-left:3px solid #398174;padding:.7rem .85rem;
-        border-radius:0 9px 9px 0;color:#516865;font-size:.9rem;}
+    .dss-step {color:#b85f2d;font-size:.76rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;}
+    .dss-result-number {font-size:3.4rem;line-height:1;font-weight:760;letter-spacing:-.055em;color:#ad572b;}
+    .dss-result-unit {font-size:1rem;color:#65717a;font-weight:600;margin-left:.35rem;}
+    .dss-note {background:#f8f1e9;border-left:3px solid #c66b37;padding:.7rem .85rem;
+        border-radius:0 9px 9px 0;color:#5c5147;font-size:.9rem;}
     </style>
     """,
     unsafe_allow_html=True,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from html import escape
 from io import BytesIO
 from pathlib import Path
 
@@ -21,8 +22,8 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container {max-width: 1500px; padding-top: 1rem; padding-bottom: 3rem;}
-    [data-testid="stAppViewContainer"] {background: #f2f4f6;}
+    .block-container {max-width: 1500px; padding-top: 1.15rem; padding-bottom: 3rem;}
+    [data-testid="stAppViewContainer"] {background: #f7f9fc;}
     [data-testid="stHeader"] {background: transparent;}
     [data-testid="stToolbar"] {right: 1rem;}
     h1, h2, h3 {letter-spacing: -.025em; color: #172733;}
@@ -32,11 +33,14 @@ st.markdown(
     div[data-testid="stRadio"] > label {font-weight: 650; color: #253744;}
     div[role="radiogroup"] {gap: .4rem;}
     div[role="radiogroup"] label {
-        background: #e9edf0; border: 1px solid #d5dde2; border-radius: 8px;
-        padding: .42rem .72rem; transition: all .15s ease;
+        background: #ffffff; border: 1px solid #dce4ee; border-radius: 9px;
+        padding: .48rem .8rem; transition: all .15s ease;
     }
     div[role="radiogroup"] label:has(input:checked) {
-        background: #b9602c; border-color: #b9602c; color: #fff;
+        background: #111a2e; border-color: #111a2e; color: #fff;
+    }
+    .st-key-objective_mode div[role="radiogroup"] label:has(input:checked) {
+        background: #087f75; border-color: #087f75; color: #fff;
     }
     div[data-testid="stFormSubmitButton"] button, .stButton button, .stDownloadButton button {
         border-radius: 10px; font-weight: 650; min-height: 2.8rem;
@@ -56,25 +60,36 @@ st.markdown(
         background: #ffffff;
         box-shadow: 0 3px 14px rgba(24, 42, 54, .035);
     }
-    .dss-topbar {background:#172733;border-radius:12px;padding:.95rem 1.2rem;color:#fff;margin-bottom:.8rem;}
-    .dss-topbar-title {font-weight:750;font-size:1.05rem;letter-spacing:.01em;color:#fff;}
-    .dss-topbar-sub {font-size:.76rem;color:#bcc8cf;margin-top:.15rem;}
+    .dss-topbar {background:#ffffff;border:1px solid #dce4ee;border-radius:14px;padding:1.05rem 1.25rem;color:#111a2e;margin-bottom:.7rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+    .dss-topbar-title {font-weight:760;font-size:1.55rem;letter-spacing:-.025em;color:#111a2e;}
+    .dss-topbar-sub {font-size:.9rem;color:#64748b;margin-top:.2rem;}
+    .dss-topbar-status {text-align:right;white-space:nowrap;}
     .dss-tag {
         display: inline-block;
-        color: #ffe8d6;
-        background: rgba(185,96,44,.2);
-        border: 1px solid rgba(238,165,119,.38);
+        color: #087f75;
+        background: #e8f5f2;
+        border: 1px solid #bfe2dc;
         padding: .28rem .58rem;
         border-radius: 999px;
         font-size: .72rem;
         font-weight: 600;
     }
     .dss-muted {color: #5c6d7a;}
-    .dss-step {color:#a75529;font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;}
-    .dss-result-number {font-size:3.25rem;line-height:1;font-weight:760;letter-spacing:-.05em;color:#a75529;}
+    .dss-step {color:#087f75;font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;}
+    .dss-result-number {font-size:3.25rem;line-height:1;font-weight:760;letter-spacing:-.05em;color:#087f75;}
     .dss-result-unit {font-size:1rem;color:#65717a;font-weight:600;margin-left:.35rem;}
-    .dss-note {background:#f7f1eb;border-left:3px solid #b9602c;padding:.65rem .8rem;
-        border-radius:0 8px 8px 0;color:#53483f;font-size:.86rem;}
+    .dss-note {background:#e8f5f2;border-left:3px solid #087f75;padding:.65rem .8rem;
+        border-radius:0 8px 8px 0;color:#334e5c;font-size:.86rem;}
+    .dss-recommend {background:linear-gradient(115deg,#10182b,#1c2d4a);border-radius:18px;
+        padding:1.45rem 1.6rem;color:#fff;margin:.9rem 0 1.1rem;box-shadow:0 10px 24px rgba(17,26,46,.16);}
+    .dss-recommend-kicker {color:#5ee0c5;font-weight:750;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;}
+    .dss-recommend-title {color:white;font-size:1.65rem;font-weight:760;line-height:1.2;margin:.55rem 0 .3rem;}
+    .dss-recommend-sub {color:#c5cfdd;font-size:.95rem;}
+    .dss-recommend-grid {display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem;}
+    .dss-recommend-stat {background:rgba(255,255,255,.10);border-radius:11px;padding:.85rem 1rem;}
+    .dss-recommend-label {color:#c5cfdd;font-size:.82rem;}
+    .dss-recommend-value {color:white;font-size:1.4rem;font-weight:740;margin-top:.15rem;}
+    .dss-impact {background:#f5f8fb;border:1px solid #dce4ee;border-radius:14px;padding:1rem 1.15rem;}
     .dss-micro {font-size:.78rem;color:#61717a;}
     </style>
     """,
@@ -199,19 +214,13 @@ def matched_groups(scenarios: list[dict]) -> list[list[dict]]:
     return groups
 
 
-brand, status = st.columns([4, 2])
-with brand:
-    st.markdown(
-        '<div class="dss-topbar"><div class="dss-topbar-title">CNC ENERGY DECISION SUPPORT</div>'
-        '<div class="dss-topbar-sub">Operator workspace · component energy study</div></div>',
-        unsafe_allow_html=True,
-    )
-with status:
-    st.markdown(
-        '<div class="dss-topbar" style="text-align:right"><span class="dss-tag">RESEARCH MODEL</span>'
-        '<div class="dss-topbar-sub" style="margin-top:.45rem">Manual data · no machine connection</div></div>',
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    '<div class="dss-topbar"><div><div class="dss-topbar-title">Machinery Parameter Optimizer</div>'
+    '<div class="dss-topbar-sub">Rank experimentally measured settings by energy and accepted output. Research decision support.</div></div>'
+    '<div class="dss-topbar-status"><span class="dss-tag">RESEARCH PROTOTYPE</span>'
+    '<div class="dss-topbar-sub" style="margin-top:.45rem">Manual data · no machine connection</div></div></div>',
+    unsafe_allow_html=True,
+)
 
 page = st.radio(
     "Workflow",
@@ -222,12 +231,6 @@ page = st.radio(
 )
 st.divider()
 
-state_a, state_b, state_c = st.columns([1, 1, 2])
-state_a.metric("Research model", "Loaded", help="Research estimators loaded for this session.")
-state_b.metric("Run records", len(st.session_state.scenarios))
-state_c.metric("Machine connection", "Not connected", help="This app has no live sensor feed or machine control.")
-
-
 if page == "Estimate":
     st.markdown('<div class="dss-step">01 / Scenario estimate</div>', unsafe_allow_html=True)
     st.header("Explore an operating scenario")
@@ -236,7 +239,17 @@ if page == "Estimate":
     entry, result_panel = st.columns([0.95, 1.05], gap="large")
     with entry.container(border=True):
         st.markdown('<div class="dss-step">Choose what to examine</div>', unsafe_allow_html=True)
-        component = st.radio("Machine component", list(metadata.keys()), horizontal=True, key="component")
+        component = st.radio(
+            "Machine component",
+            list(metadata.keys()),
+            format_func=lambda value: {
+                "Z-axis": "Z-Axis Feed Drive",
+                "X-axis": "X-Axis Feed Drive",
+                "Spindle": "Spindle Motor",
+            }.get(value, value),
+            horizontal=True,
+            key="component",
+        )
         model_info = metadata[component]
         st.markdown(f'<div class="dss-note">Model in use: <b>{model_info["model"]}</b></div>', unsafe_allow_html=True)
         st.markdown("#### Operating settings")
@@ -470,6 +483,19 @@ elif page == "Compare runs":
             st.dataframe(eligibility_rows, width="stretch", hide_index=True)
 
     if groups:
+        component_options = list(dict.fromkeys(group[0]["component"] for group in groups))
+        selected_component = st.radio(
+            "Machine component",
+            component_options,
+            format_func=lambda value: {
+                "Z-axis": "Z-Axis Feed Drive",
+                "X-axis": "X-Axis Feed Drive",
+                "Spindle": "Spindle Motor",
+            }.get(value, value),
+            horizontal=True,
+            key="compare_component",
+        )
+        groups = [group for group in groups if group[0]["component"] == selected_component]
         options = []
         for index, group in enumerate(groups, start=1):
             first = group[0]
@@ -480,30 +506,140 @@ elif page == "Compare runs":
             )
         choice = st.selectbox("Matched comparison set", options)
         group = groups[options.index(choice)]
-        best, highest = group[0], group[-1]
-        best_intensity = best["outcome"]["boundary_energy_Wh"] / best["outcome"]["accepted_parts"]
-        highest_intensity = highest["outcome"]["boundary_energy_Wh"] / highest["outcome"]["accepted_parts"]
-        difference = (1 - best_intensity / highest_intensity) * 100 if highest_intensity else 0.0
-
-        st.success(
-            f"Lowest observed intensity in this matched set: **{best_intensity:.3f} Wh per accepted part**. "
-            f"Run **{best['context']['run_id']}** is {difference:.1f}% below the highest qualifying run in this set. "
-            "Treat this as an observed result to validate, not an automatic machine recommendation."
+        with st.container(border=True):
+            st.markdown("#### Objective preset")
+            st.caption("Choose how to rank only the measured runs in this matched set.")
+            objective_mode = st.radio(
+                "Objective preset",
+                ["Balanced (50/50)", "Lowest energy (75/25)", "Max output (25/75)", "Custom"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="objective_mode",
+            )
+            preset_energy_weight = {
+                "Balanced (50/50)": 50,
+                "Lowest energy (75/25)": 75,
+                "Max output (25/75)": 25,
+            }
+            if objective_mode == "Custom":
+                energy_weight = st.slider("Energy importance", 0, 100, 50, 5, key="custom_energy_weight")
+            else:
+                energy_weight = preset_energy_weight[objective_mode]
+            output_weight = 100 - energy_weight
+            energy_col, output_col = st.columns(2)
+            energy_col.metric("Energy efficiency weight", f"{energy_weight}%")
+            output_col.metric("Accepted output weight", f"{output_weight}%")
+        st.caption(
+            "Power factor is not included because the current study data does not contain a measured power-factor response."
         )
-        st.markdown("**Settings used in the lowest-intensity run**")
-        setting_cols = st.columns(max(1, len(best["inputs"])))
-        for column, (name, value) in zip(setting_cols, best["inputs"].items()):
-            column.metric(name.replace("_", " "), f"{value:g}")
-        rows = []
+
+        intensities = {
+            id(run): run["outcome"]["boundary_energy_Wh"] / run["outcome"]["accepted_parts"]
+            for run in group
+        }
+        output_rates = {
+            id(run): run["outcome"]["accepted_parts"] * 3600 / run["inputs"]["Elapsed_Time_s"]
+            for run in group
+        }
+        min_intensity, max_intensity = min(intensities.values()), max(intensities.values())
+        min_rate, max_rate = min(output_rates.values()), max(output_rates.values())
+        ranked = []
         for run in group:
+            energy_score = (
+                100.0 if max_intensity == min_intensity
+                else 100 * (max_intensity - intensities[id(run)]) / (max_intensity - min_intensity)
+            )
+            output_score = (
+                100.0 if max_rate == min_rate
+                else 100 * (output_rates[id(run)] - min_rate) / (max_rate - min_rate)
+            )
+            preference_score = (energy_weight * energy_score + output_weight * output_score) / 100
+            ranked.append(
+                {
+                    "run": run,
+                    "energy_score": energy_score,
+                    "output_score": output_score,
+                    "preference_score": preference_score,
+                    "intensity": intensities[id(run)],
+                    "output_rate": output_rates[id(run)],
+                }
+            )
+        ranked.sort(key=lambda row: (-row["preference_score"], row["intensity"], -row["output_rate"]))
+        preferred = ranked[0]
+        recommended = preferred["run"]
+        highest_intensity = max(intensities.values())
+        energy_difference_pct = (
+            100 * (highest_intensity - preferred["intensity"]) / highest_intensity
+            if highest_intensity > 0 else 0.0
+        )
+        setting_text = " · ".join(
+            f"{name.replace('_', ' ')} {value:g}"
+            for name, value in recommended["inputs"].items()
+            if name != "Elapsed_Time_s"
+        ) or "No additional recorded settings"
+        run_id_safe = escape(str(recommended["context"].get("run_id", "Run")))
+        settings_safe = escape(setting_text)
+        st.markdown(
+            '<div class="dss-recommend">'
+            f'<div class="dss-recommend-kicker">#1 preferred measured run · {preferred["preference_score"]:.1f} / 100</div>'
+            f'<div class="dss-recommend-title">{run_id_safe} · {settings_safe}</div>'
+            f'<div class="dss-recommend-sub">Observed at {recommended["inputs"]["Elapsed_Time_s"]:g} s · '
+            f'{energy_weight}% energy / {output_weight}% accepted output weighting · '
+            f'{energy_difference_pct:.1f}% lower energy per accepted part than the highest-intensity run in this set</div>'
+            '<div class="dss-recommend-grid">'
+            f'<div class="dss-recommend-stat"><div class="dss-recommend-label">Measured energy intensity</div>'
+            f'<div class="dss-recommend-value">{preferred["intensity"]:.4f} Wh / accepted part</div></div>'
+            f'<div class="dss-recommend-stat"><div class="dss-recommend-label">Measured accepted output</div>'
+            f'<div class="dss-recommend-value">{preferred["output_rate"]:.1f} parts / hour</div></div>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "Preference score is normalized within this matched set. It ranks observed measurements; it is not an ML prediction or validated optimizer."
+        )
+
+        with st.container(border=True):
+            impact_title, impact_basis = st.columns([1, 1])
+            with impact_title:
+                st.markdown("#### Annual shop-floor impact")
+            with impact_basis:
+                st.caption("Scenario vs. highest-intensity matched run")
+            st.caption(
+                "Illustrative comparison assuming the preferred run's measured accepted-output rate is sustained."
+            )
+            tariff_col, hours_col, days_col = st.columns(3)
+            with tariff_col:
+                tariff = st.number_input("Electricity tariff (₹/kWh)", min_value=0.0, value=8.5, step=0.1, key="impact_tariff")
+            with hours_col:
+                hours_per_day = st.number_input("Operating hours / day", min_value=0.0, max_value=24.0, value=16.0, step=0.5, key="impact_hours")
+            with days_col:
+                days_per_year = st.number_input("Operating days / year", min_value=0, max_value=366, value=300, step=1, key="impact_days")
+            saved_intensity = max(0.0, highest_intensity - preferred["intensity"])
+            annual_parts = preferred["output_rate"] * hours_per_day * days_per_year
+            annual_kwh = saved_intensity * annual_parts / 1000
+            annual_cost = annual_kwh * tariff
+            impact_a, impact_b, impact_c = st.columns(3)
+            impact_a.metric("Illustrative annual energy difference", f"{annual_kwh:,.0f} kWh")
+            impact_b.metric("Illustrative annual cost difference", f"₹{annual_cost:,.0f}")
+            impact_c.metric("Assumed annual output", f"{annual_parts:,.0f} parts")
+            st.caption("Schedule-based scenario calculations from recorded runs, not guaranteed savings or a forecast.")
+
+        rows = []
+        for rank, score_row in enumerate(ranked, start=1):
+            run = score_row["run"]
             outcome = run["outcome"]
             accepted_count = outcome["accepted_parts"]
             rows.append(
                 {
+                    "Preference rank": rank,
                     "Run": run["context"]["run_id"],
                     "Measured energy (Wh)": outcome["boundary_energy_Wh"],
                     "Accepted parts": accepted_count,
-                    "Measured Wh / accepted part": outcome["boundary_energy_Wh"] / accepted_count,
+                    "Measured Wh / accepted part": score_row["intensity"],
+                    "Accepted output (parts/h)": score_row["output_rate"],
+                    "Energy score": score_row["energy_score"],
+                    "Output score": score_row["output_score"],
+                    "Preference score": score_row["preference_score"],
                     "Predicted component energy (Wh)": run["energy_Wh"],
                     "Settings": ", ".join(
                         f"{key.replace('_', ' ')}={value:g}"
@@ -517,6 +653,13 @@ elif page == "Compare runs":
                 "The runs share the same component, elapsed duration, output target, quality rule, material, tool, "
                 "workpiece, coolant, machine state, measurement boundary, meter, and calibration date. "
                 "Each must pass the recorded quality rule and meet the output target."
+            )
+        with st.expander("How the preference score is calculated"):
+            st.write(
+                "Within the selected matched set, energy intensity is linearly normalized so lower measured Wh per "
+                "accepted part scores higher. Accepted output is normalized so higher measured parts per hour scores "
+                "higher. The selected weights combine those two relative scores on a 0–100 scale. Changing the weights "
+                "can change the preferred recorded run; it does not predict a new setting."
             )
     else:
         st.info(
@@ -598,10 +741,10 @@ elif page == "About":
         )
     with st.expander("How run comparisons work"):
         st.write(
-            "The comparison uses measured boundary energy divided by accepted parts. It only ranks recorded runs "
-            "when component, elapsed duration, output target, quality rule, material, tool, workpiece, coolant, "
-            "machine state, measurement boundary, meter, and calibration date match. The models do not predict "
-            "quality, accepted parts, or throughput."
+            "The comparison uses only matched measured runs. A user-selected preference score combines normalized "
+            "measured energy per accepted part and measured accepted output. The score ranks this run group; it is "
+            "not produced by a machine-learning model and does not predict a new setting. The current data does not "
+            "include power factor. The models do not predict quality, accepted parts, or throughput."
         )
     with st.expander("Research limits"):
         st.write(

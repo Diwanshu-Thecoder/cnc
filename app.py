@@ -49,7 +49,7 @@ def export_xlsx(scenarios, path):
     headers = [
         'Scenario', 'Component', 'Model', 'Elapsed (s)', 'Nominal (s)', 'Speed (rpm)', 'Feed setting',
         'Predicted component energy (Wh)', 'Predicted component energy (kWh)', 'Guard changes',
-        'Accepted parts', 'Total parts', 'Quality check', 'Required output (parts/h)',
+        'Accepted parts', 'Total parts', 'Quality check', 'Quality rule', 'Required output (parts/h)',
         'Actual boundary energy (Wh)', 'Actual output (parts/h)', 'Energy per accepted part (Wh)',
         'Energy basis', 'Material / grade', 'Tool / wear', 'Workpiece / part', 'Coolant', 'Machine state',
         'Measurement boundary', 'Meter / sensor ID', 'Calibration date', 'Run / repetition ID', 'Status'
@@ -68,7 +68,7 @@ def export_xlsx(scenarios, path):
         ws.append([
             i, result['component'], result['model'], values['Elapsed_Time_s'], values.get('Nominal_Time_s'),
             values.get('Speed_RPM'), values.get('Feed_Rate'), result['energy_Wh'], result['energy_kWh'],
-            result['guard_changes'], accepted, total, outcome.get('quality_status'), outcome.get('required_rate'),
+            result['guard_changes'], accepted, total, outcome.get('quality_status'), outcome.get('quality_rule'), outcome.get('required_rate'),
             actual_energy, rate, wh_per_good, basis, context.get('material'), context.get('tool'),
             context.get('workpiece'), context.get('coolant'), context.get('machine_state'),
             context.get('boundary'), context.get('meter'), context.get('calibration_date'), context.get('run_id'), result['status']

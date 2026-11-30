@@ -12,7 +12,7 @@ import streamlit as st
 from app import DSS, export_xlsx
 
 ROOT = Path(__file__).resolve().parent
-PAGES = ["Estimate", "Record a run", "Compare runs", "Research methodology", "About"]
+PAGES = ["Estimate", "Record a run", "Compare runs", "Algorithm results", "Research methodology", "About"]
 
 # One colour per component, reused for the result card, chart and model cards
 # so the operator can tell at a glance which drive they are looking at.
@@ -277,11 +277,11 @@ def nav_label(page: str) -> str:
         return "2  Record a run" + (f"  ({n} saved)" if n else "")
     if page == "Compare runs":
         return "3  Compare runs" + (f"  ({len(all_groups)} matched)" if all_groups else "")
+    if page == "Algorithm results":
+        return "4  Algorithm results"
     if page == "Research methodology":
-        return "4  Research methodology"
-    if page == "About":
-        return "5  About"
-    return page
+        return "5  Research methodology"
+    return "6  About"
 
 
 page = st.radio("Workflow", PAGES, horizontal=True, label_visibility="collapsed",
@@ -678,6 +678,55 @@ elif page == "Compare runs":
             if st.button("Delete all saved runs"):
                 st.session_state.scenarios = []
                 st.rerun()
+
+# ───────────────────────── Algorithm benchmark results ─────────────────────────
+elif page == "Algorithm results":
+    st.header("Machine-learning benchmark results")
+    st.caption("Ten regression algorithms compared on the experimental datasets, separately for each CNC component.")
+    result_path = ROOT / "benchmark_summary.csv"
+    if not result_path.is_file():
+        st.error("The benchmark results file is missing from this deployment.")
+    else:
+        benchmark = pd.read_csv(result_path)
+        selected_component = st.selectbox("Machine component", ["X-axis", "Z-axis", "Spindle"], key="benchmark_component")
+        component_results = (benchmark[benchmark["Component"] == selected_component]
+                             .sort_values("Rank_by_Final_RMSE").copy())
+        best = component_results.iloc[0]
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Top-ranked algorithm", best["Algorithm"])
+        m2.metric("Final-run RMSE", f"{best['Final_run_RMSE_Wh']:.3f} Wh", help="Lower is better")
+        m3.metric("Final-run R²", f"{best['Final_run_R2']:.3f}", help="Closer to 1 indicates closer fit")
+        display = component_results[["Rank_by_Final_RMSE", "Algorithm", "Final_run_RMSE_Wh",
+                                     "Final_run_MAE_Wh", "Final_run_R2", "All_points_RMSE_Wh",
+                                     "All_points_MAE_Wh", "All_points_R2"]].rename(columns={
+            "Rank_by_Final_RMSE": "Rank", "Algorithm": "Algorithm",
+            "Final_run_RMSE_Wh": "Final-run RMSE (Wh)", "Final_run_MAE_Wh": "Final-run MAE (Wh)",
+            "Final_run_R2": "Final-run R²", "All_points_RMSE_Wh": "All-point RMSE (Wh)",
+            "All_points_MAE_Wh": "All-point MAE (Wh)", "All_points_R2": "All-point R²"})
+        st.markdown("#### All 10 algorithms")
+        st.dataframe(display, width="stretch", hide_index=True, column_config={
+            "Rank": st.column_config.NumberColumn(format="%d"),
+            "Final-run RMSE (Wh)": st.column_config.NumberColumn(format="%.4f"),
+            "Final-run MAE (Wh)": st.column_config.NumberColumn(format="%.4f"),
+            "Final-run R²": st.column_config.NumberColumn(format="%.4f"),
+            "All-point RMSE (Wh)": st.column_config.NumberColumn(format="%.4f"),
+            "All-point MAE (Wh)": st.column_config.NumberColumn(format="%.4f"),
+            "All-point R²": st.column_config.NumberColumn(format="%.4f"),
+        })
+        chart = alt.Chart(display).mark_bar(cornerRadiusEnd=4).encode(
+            x=alt.X("Final-run RMSE (Wh):Q", title="Final-run RMSE (Wh) · lower is better"),
+            y=alt.Y("Algorithm:N", sort="-x", title=None),
+            color=alt.condition("datum.Rank == 1", alt.value("#087F75"), alt.value("#77909C")),
+            tooltip=["Algorithm:N", alt.Tooltip("Final-run RMSE (Wh):Q", format=".4f"),
+                     alt.Tooltip("Final-run MAE (Wh):Q", format=".4f"), alt.Tooltip("Final-run R²:Q", format=".4f")]
+        ).properties(height=340)
+        st.markdown("#### Final-run prediction error")
+        st.altair_chart(chart, width="stretch")
+        st.info("Validation used five-fold GroupKFold by Run_ID, keeping each experimental run wholly in either training or validation. "
+                "These are baseline models with fixed settings and no hyperparameter search. Results come from this study machine's "
+                "data; they are not external industrial validation. The table ranks algorithms by final-run RMSE, while R² and MAE "
+                "provide additional views of performance.")
+        st.caption("Benchmark comparison only: it does not replace the selected models currently loaded in the DSS or apply settings to the machine.")
 
 # ───────────────────────── Research methodology ─────────────────────────
 elif page == "Research methodology":

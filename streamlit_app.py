@@ -90,6 +90,12 @@ st.markdown(
     .dss-recommend-label {color:#c5cfdd;font-size:.82rem;}
     .dss-recommend-value {color:white;font-size:1.4rem;font-weight:740;margin-top:.15rem;}
     .dss-impact {background:#f5f8fb;border:1px solid #dce4ee;border-radius:14px;padding:1rem 1.15rem;}
+    .dss-weight-grid {display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:.8rem;}
+    .dss-weight-card {background:#f7f9fc;border:1px solid #e1e8f0;border-radius:12px;padding:.95rem 1rem;}
+    .dss-weight-head {display:flex;justify-content:space-between;align-items:center;color:#34445b;font-weight:650;}
+    .dss-weight-value {color:#087f75;font-size:1.2rem;font-weight:760;}
+    .dss-weight-track {height:11px;background:#e4e7eb;border-radius:99px;margin-top:.7rem;overflow:hidden;}
+    .dss-weight-fill {height:100%;background:#087f75;border-radius:99px;}
     .dss-micro {font-size:.78rem;color:#61717a;}
     </style>
     """,
@@ -459,28 +465,10 @@ elif page == "Record a run":
 elif page == "Compare runs":
     st.markdown('<div class="dss-step">03 / Evidence review</div>', unsafe_allow_html=True)
     st.header("Compare measured runs")
-    st.caption("Compare measured energy per accepted part only when the production and measurement context match.")
+    st.caption("Balance measured energy per accepted part with accepted output, within a matched production context.")
     scenarios = st.session_state.scenarios
     groups = matched_groups(scenarios)
     eligible = sum(qualifies(run) for run in scenarios)
-    metric_a, metric_b, metric_c = st.columns(3)
-    metric_a.metric("Run records", len(scenarios))
-    metric_b.metric("Eligible runs", eligible, help="Meets the entered quality, output, measurement, and traceability rules.")
-    metric_c.metric("Matched sets", len(groups), help="Two or more comparable measured runs with matching context.")
-
-    if scenarios:
-        with st.expander("Comparison eligibility by run"):
-            eligibility_rows = []
-            for run in scenarios:
-                reasons = eligibility_reasons(run)
-                eligibility_rows.append(
-                    {
-                        "Run": run.get("context", {}).get("run_id", "(no ID)"),
-                        "Status": "Eligible" if not reasons else "Needs attention",
-                        "What to fix": "Ready to compare" if not reasons else "; ".join(reasons),
-                    }
-                )
-            st.dataframe(eligibility_rows, width="stretch", hide_index=True)
 
     if groups:
         component_options = list(dict.fromkeys(group[0]["component"] for group in groups))
@@ -526,9 +514,16 @@ elif page == "Compare runs":
             else:
                 energy_weight = preset_energy_weight[objective_mode]
             output_weight = 100 - energy_weight
-            energy_col, output_col = st.columns(2)
-            energy_col.metric("Energy efficiency weight", f"{energy_weight}%")
-            output_col.metric("Accepted output weight", f"{output_weight}%")
+            st.markdown(
+                '<div class="dss-weight-grid">'
+                f'<div class="dss-weight-card"><div class="dss-weight-head"><span>Energy efficiency</span>'
+                f'<span class="dss-weight-value">{energy_weight}%</span></div><div class="dss-weight-track">'
+                f'<div class="dss-weight-fill" style="width:{energy_weight}%"></div></div></div>'
+                f'<div class="dss-weight-card"><div class="dss-weight-head"><span>Accepted output</span>'
+                f'<span class="dss-weight-value">{output_weight}%</span></div><div class="dss-weight-track">'
+                f'<div class="dss-weight-fill" style="width:{output_weight}%"></div></div></div></div>',
+                unsafe_allow_html=True,
+            )
         st.caption(
             "Power factor is not included because the current study data does not contain a measured power-factor response."
         )
@@ -662,13 +657,39 @@ elif page == "Compare runs":
                 "can change the preferred recorded run; it does not predict a new setting."
             )
     else:
-        st.info(
-            "No matched set is ready. Record at least two runs with the same component, elapsed duration, "
-            "quality rule, minimum output, and run context. Each run needs measured boundary energy, a passing "
-            "quality result, accepted parts, and complete traceability information."
-        )
+        with st.container(border=True):
+            st.markdown('<div class="dss-step">Measured data required</div>', unsafe_allow_html=True)
+            st.subheader("No matched runs ready to rank")
+            st.write(
+                "Record at least two real runs with the same component, duration, quality rule, output target, "
+                "and measurement context. Each must include measured boundary energy, passing quality, accepted "
+                "parts, and traceability details."
+            )
+            st.caption("The preferred run and annualized comparison are calculated only from your matched measurements.")
+            st.button(
+                "Record a measured run",
+                on_click=navigate_to,
+                args=("Record a run",),
+                type="primary",
+            )
 
     if scenarios:
+        overview_a, overview_b, overview_c = st.columns(3)
+        overview_a.metric("Run records", len(scenarios))
+        overview_b.metric("Eligible runs", eligible, help="Meets the entered quality, output, measurement, and traceability rules.")
+        overview_c.metric("Matched sets", len(matched_groups(scenarios)), help="Two or more comparable measured runs with matching context.")
+        with st.expander("Comparison eligibility by run"):
+            eligibility_rows = []
+            for run in scenarios:
+                reasons = eligibility_reasons(run)
+                eligibility_rows.append(
+                    {
+                        "Run": run.get("context", {}).get("run_id", "(no ID)"),
+                        "Status": "Eligible" if not reasons else "Needs attention",
+                        "What to fix": "Ready to compare" if not reasons else "; ".join(reasons),
+                    }
+                )
+            st.dataframe(eligibility_rows, width="stretch", hide_index=True)
         st.subheader("Run log")
         st.warning("These records are held in this browser session only. Download the workbook before leaving or refreshing.")
         all_rows = []

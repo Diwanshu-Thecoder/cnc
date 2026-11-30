@@ -12,7 +12,7 @@ import streamlit as st
 from app import DSS, export_xlsx
 
 ROOT = Path(__file__).resolve().parent
-PAGES = ["Estimate", "Record a run", "Compare runs", "About"]
+PAGES = ["Estimate", "Record a run", "Compare runs", "Research methodology", "About"]
 
 # One colour per component, reused for the result card, chart and model cards
 # so the operator can tell at a glance which drive they are looking at.
@@ -109,6 +109,10 @@ st.markdown(
     .dss-check-ok {color:var(--ok); font-weight:700;}
     .dss-check-todo {color:var(--warn); font-weight:700;}
     .dss-empty {border:1.5px dashed #B5C1C8; border-radius:10px; padding:1.2rem; background:#F7F9FA; color:var(--muted);}
+    .dss-method-wrap {width:100%; overflow-x:auto; background:#F7F9FA; border:1px solid var(--line); border-radius:12px; padding:.6rem;}
+    .dss-method-svg {display:block; width:100%; min-width:800px; height:auto;}
+    .dss-method-note {border-left:4px solid var(--warn); background:#FFF8EB; border-radius:0 9px 9px 0;
+        padding:.8rem 1rem; color:#5e4a22; margin:.8rem 0;}
     @media (max-width: 640px) {.dss-result-number {font-size:2.6rem;} .dss-title {font-size:1.5rem;}}
     </style>
     """,
@@ -273,7 +277,11 @@ def nav_label(page: str) -> str:
         return "2  Record a run" + (f"  ({n} saved)" if n else "")
     if page == "Compare runs":
         return "3  Compare runs" + (f"  ({len(all_groups)} matched)" if all_groups else "")
-    return "About"
+    if page == "Research methodology":
+        return "4  Research methodology"
+    if page == "About":
+        return "5  About"
+    return page
 
 
 page = st.radio("Workflow", PAGES, horizontal=True, label_visibility="collapsed",
@@ -670,6 +678,51 @@ elif page == "Compare runs":
             if st.button("Delete all saved runs"):
                 st.session_state.scenarios = []
                 st.rerun()
+
+# ───────────────────────── Research methodology ─────────────────────────
+elif page == "Research methodology":
+    st.header("Research methodology")
+    st.caption("The thesis workflow from controlled experiments to a validated decision support prototype.")
+
+    stages = [
+        ("01", "Experimental investigation", "Run controlled trials and record machine settings, energy and outcomes."),
+        ("02", "Data preparation & energy estimation", "Prepare trial records and cumulative component-energy targets."),
+        ("03", "Machine-learning benchmarking", "Compare candidate estimators for each machine component."),
+        ("04", "Hyperparameter optimisation", "Tune candidate model settings using the training data."),
+        ("05", "Grouped validation", "Evaluate generalisation across grouped runs on the study machine."),
+        ("06", "MCDM decision matrix", "Organise model performance criteria in a multi-criteria matrix."),
+        ("07", "Objective & consensus weighting", "Apply the objective and consensus weights defined in the thesis."),
+        ("08", "Model ranking", "Rank candidate estimators using the weighted criteria."),
+        ("09", "Sensitivity analysis", "Check whether rankings change when criteria or weights vary."),
+        ("10", "Final model selection", "Select the final component models: X Linear, Z Ridge and Spindle KNN."),
+        ("11", "DSS implementation & validation", "Integrate the selected models and validate the prototype within its stated scope."),
+    ]
+    positions = {1: (0, 0), 2: (1, 0), 3: (2, 0), 4: (2, 1), 5: (1, 1), 6: (0, 1),
+                 7: (0, 2), 8: (1, 2), 9: (2, 2), 10: (2, 3), 11: (1, 3)}
+    cards = []
+    for number, title, detail in stages:
+        x, y = positions[int(number)]
+        cards.append(
+            f'<div style="grid-column:{x + 1};grid-row:{y + 1};background:#fff;border:1px solid #D5DCE0;'
+            f'border-radius:14px;padding:18px 20px;min-height:132px;box-shadow:0 2px 8px #1720330a">'
+            f'<div style="color:#087F75;font-size:.78rem;font-weight:800;letter-spacing:.12em">STAGE {number}</div>'
+            f'<div style="color:#111A2E;font-size:1.04rem;font-weight:750;margin:.48rem 0">{escape(title)}</div>'
+            f'<div style="color:#56646d;font-size:.9rem;line-height:1.45">{escape(detail)}</div></div>'
+        )
+    st.markdown(
+        '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">' + ''.join(cards) + '</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("### How to read this workflow")
+    st.write("The research proceeds across the first row from experiments through benchmarking, then follows a serpentine path through optimisation, validation, multi-criteria ranking and sensitivity analysis before final model selection and DSS validation.")
+    note_a, note_b = st.columns(2, gap="medium")
+    with note_a.container(border=True):
+        st.markdown("**What this methodology represents**")
+        st.write("It documents the full research process used to develop the thesis models and decision support system.")
+    with note_b.container(border=True):
+        st.markdown("**What the live app does**")
+        st.write("The app loads the selected models to estimate component energy. It does not rerun model benchmarking, hyperparameter optimisation, thesis MCDM weighting or sensitivity analysis. Its Compare runs preference score is a separate ranking of matched measured runs.")
+    st.info("Validation scope: post-selection, same-machine grouped validation (LOCO); this is not independent external industrial validation.")
 
 # ───────────────────────── About ─────────────────────────
 elif page == "About":

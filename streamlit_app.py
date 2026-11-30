@@ -12,7 +12,7 @@ import streamlit as st
 from app import DSS, export_xlsx
 
 ROOT = Path(__file__).resolve().parent
-PAGES = ["Estimate", "Record a run", "Compare runs", "Algorithm results", "Research methodology", "About"]
+PAGES = ["Estimate", "Record a run", "Compare runs", "Algorithm results", "Validation & evidence", "Research methodology", "About"]
 
 # One colour per component, reused for the result card, chart and model cards
 # so the operator can tell at a glance which drive they are looking at.
@@ -27,6 +27,17 @@ FIELD_LABELS = {
     "Speed_RPM": "Speed setting (rpm)",
     "Feed_Rate": "Feed setting (as recorded)",
 }
+FINAL_VALIDATION = [
+    {"Component": "X-axis", "Model": "Time-only Linear", "Endpoint R²": 0.990960,
+     "Endpoint RMSE (Wh)": 0.639636, "Endpoint MAE (Wh)": 0.537792,
+     "Time-only baseline RMSE (Wh)": 0.639636, "RMSE reduction (%)": 0.000},
+    {"Component": "Z-axis", "Model": "Ridge", "Endpoint R²": 0.984782,
+     "Endpoint RMSE (Wh)": 0.921924, "Endpoint MAE (Wh)": 0.796939,
+     "Time-only baseline RMSE (Wh)": 1.833203, "RMSE reduction (%)": 49.710},
+    {"Component": "Spindle", "Model": "K-Nearest Neighbors", "Endpoint R²": 0.901293,
+     "Endpoint RMSE (Wh)": 2.266018, "Endpoint MAE (Wh)": 1.648182,
+     "Time-only baseline RMSE (Wh)": 5.882033, "RMSE reduction (%)": 61.476},
+]
 CONTEXT_KEYS = ("material", "tool", "workpiece", "coolant", "machine_state", "boundary", "meter", "calibration_date")
 
 st.set_page_config(page_title="CNC Energy Decision Support", page_icon="⚙️", layout="wide",
@@ -279,9 +290,11 @@ def nav_label(page: str) -> str:
         return "3  Compare runs" + (f"  ({len(all_groups)} matched)" if all_groups else "")
     if page == "Algorithm results":
         return "4  Algorithm results"
+    if page == "Validation & evidence":
+        return "5  Validation & evidence"
     if page == "Research methodology":
-        return "5  Research methodology"
-    return "6  About"
+        return "6  Research methodology"
+    return "7  About"
 
 
 page = st.radio("Workflow", PAGES, horizontal=True, label_visibility="collapsed",
@@ -355,11 +368,29 @@ if page == "Estimate":
                 unsafe_allow_html=True,
             )
             st.altair_chart(energy_chart(latest))
-            st.markdown(
-                '<div class="dss-note">Each input is inside its observed range, but that does not confirm this '
-                'exact combination was tested. Treat the figure as provisional.</div>',
-                unsafe_allow_html=True,
-            )
+            support_file = ROOT / "observed_conditions.csv"
+            if support_file.is_file():
+                support = pd.read_csv(support_file)
+                setting_fields = ["Speed_RPM"] if latest["component"] == "Spindle" else ["Nominal_Time_s", "Speed_RPM", "Feed_Rate"]
+                matches = support[support["Component"] == latest["component"]]
+                for field in setting_fields:
+                    matches = matches[np.isclose(matches[field].astype(float), float(latest["inputs"][field]), rtol=0, atol=1e-8)]
+                if matches.empty:
+                    st.warning("No exact joint setting combination appears in the retained experiments. Inputs may be within individual ranges, but this scenario is untested.")
+                else:
+                    observed = matches.iloc[0]
+                    requested = float(latest["inputs"]["Elapsed_Time_s"])
+                    low_t, high_t = float(observed["Min_Elapsed_Time_s"]), float(observed["Max_Elapsed_Time_s"])
+                    if requested > high_t:
+                        st.warning(f"This setting combination appears in {int(observed['Retained_Runs'])} retained runs, but the requested duration exceeds the longest recorded run ({high_t:g} s). Treat it as extrapolation.")
+                    elif requested > 0 and requested < low_t:
+                        st.warning(f"The setting combination was observed, but the requested duration is below the recorded time range ({low_t:g}–{high_t:g} s).")
+                    elif requested == 0:
+                        st.info("The settings match an observed condition. Zero energy is the model's boundary anchor, not a measured sample.")
+                    else:
+                        st.success(f"Observed setting combination · {int(observed['Retained_Runs'])} retained runs · recorded duration {low_t:g}–{high_t:g} s.")
+            else:
+                st.warning("The study condition lookup is missing; joint setting coverage cannot be checked.")
             with st.expander("How to read this estimate"):
                 st.write("The line shows predicted cumulative energy for this component as elapsed time increases. "
                          "It starts at zero and never decreases.")
@@ -380,6 +411,62 @@ if page == "Estimate":
 elif page == "Record a run":
     st.header("Record a measured run")
     st.caption("Enter what actually happened on the machine. These values are measurements, not model predictions.")
+    with st.expander("Restore runs from a previous DSS workbook"):
+        st.caption("Choose a workbook previously downloaded from this DSS. Restored records are added to this browser session.")
+        restore_file = st.file_uploader("DSS run log (.xlsx)", type=["xlsx"], key="restore_run_log")
+        if restore_file is not None and st.button("Restore saved runs", key="restore_runs_button"):
+            try:
+                imported = pd.read_excel(restore_file, sheet_name="Scenario summary")
+                existing = {(r.get("component"), str(r.get("context", {}).get("run_id", ""))) for r in st.session_state.scenarios}
+                restored, skipped = 0, 0
+                for _, row in imported.iterrows():
+                    component = str(row.get("Component", ""))
+                    if component not in metadata:
+                        skipped += 1
+                        continue
+                    def cell_num(label, default=None):
+                        value = row.get(label, default)
+                        return default if pd.isna(value) else float(value)
+                    request = {"component": component, "Elapsed_Time_s": cell_num("Elapsed (s)", 0)}
+                    if component != "Spindle":
+                        request.update({"Nominal_Time_s": cell_num("Nominal (s)"),
+                                        "Speed_RPM": cell_num("Speed (rpm)"),
+                                        "Feed_Rate": cell_num("Feed setting")})
+                    else:
+                        request["Speed_RPM"] = cell_num("Speed (rpm)")
+                    run_id_value = row.get("Run / repetition ID", "")
+                    run_id = "" if pd.isna(run_id_value) else str(run_id_value)
+                    if (component, run_id) in existing:
+                        skipped += 1
+                        continue
+                    estimate = dss.predict(request)
+                    estimate["request"] = request
+                    q = row.get("Quality check", "")
+                    q = "" if pd.isna(q) else str(q).lower()
+                    rule = row.get("Quality rule", "")
+                    rule = "" if pd.isna(rule) else str(rule)
+                    accepted = cell_num("Accepted parts", 0)
+                    total = cell_num("Total parts", 0)
+                    rate = cell_num("Required output (parts/h)", 0)
+                    energy = cell_num("Actual boundary energy (Wh)")
+                    estimate["outcome"] = {"accepted_parts": int(accepted or 0), "total_parts": int(total or 0),
+                        "quality_rule": rule, "quality_status": q, "required_rate": rate or 0,
+                        "boundary_energy_Wh": energy}
+                    def cell_text(label):
+                        value = row.get(label, "")
+                        return "" if pd.isna(value) else str(value)
+                    estimate["context"] = {"material": cell_text("Material / grade"), "tool": cell_text("Tool / wear"),
+                        "workpiece": cell_text("Workpiece / part"), "coolant": cell_text("Coolant"),
+                        "machine_state": cell_text("Machine state"), "boundary": cell_text("Measurement boundary"),
+                        "meter": cell_text("Meter / sensor ID"), "calibration_date": cell_text("Calibration date"),
+                        "run_id": run_id}
+                    st.session_state.scenarios.append(estimate)
+                    existing.add((component, run_id))
+                    restored += 1
+                st.success(f"Restored {restored} run(s). Skipped {skipped} unsupported or duplicate row(s).")
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Could not restore this workbook: {exc}")
     latest = st.session_state.latest
     if not latest:
         st.markdown('<div class="dss-empty"><b>No estimate to link yet.</b><br>Create an estimate first. '
@@ -722,11 +809,41 @@ elif page == "Algorithm results":
         ).properties(height=340)
         st.markdown("#### Final-run prediction error")
         st.altair_chart(chart, width="stretch")
-        st.info("Validation used five-fold GroupKFold by Run_ID, keeping each experimental run wholly in either training or validation. "
-                "These are baseline models with fixed settings and no hyperparameter search. Results come from this study machine's "
-                "data; they are not external industrial validation. The table ranks algorithms by final-run RMSE, while R² and MAE "
-                "provide additional views of performance.")
+        st.info("This is an additional exploratory comparison of ten fixed-setting regressors using five-fold GroupKFold by Run_ID. "
+                "It is not the thesis's original nine-model condition-held-out/MCDM selection. These results are from the study data, "
+                "not external industrial validation.")
         st.caption("Benchmark comparison only: it does not replace the selected models currently loaded in the DSS or apply settings to the machine.")
+
+# ───────────────────────── Validation & evidence ─────────────────────────
+elif page == "Validation & evidence":
+    st.header("Validation and research evidence")
+    st.caption("Final selected models evaluated on held-out operating conditions on the study machine.")
+    evidence = pd.DataFrame(FINAL_VALIDATION)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Recorded time samples", "3,347")
+    c2.metric("Retained experimental runs", "80")
+    c3.metric("Component conditions", "28")
+    st.markdown("#### Final model results")
+    st.dataframe(evidence, width="stretch", hide_index=True, column_config={
+        "Endpoint R²": st.column_config.NumberColumn(format="%.6f"),
+        "Endpoint RMSE (Wh)": st.column_config.NumberColumn(format="%.6f"),
+        "Endpoint MAE (Wh)": st.column_config.NumberColumn(format="%.6f"),
+        "Time-only baseline RMSE (Wh)": st.column_config.NumberColumn(format="%.6f"),
+        "RMSE reduction (%)": st.column_config.NumberColumn(format="%.3f"),
+    })
+    plotdata = evidence.melt(id_vars=["Component"], value_vars=["Endpoint RMSE (Wh)", "Time-only baseline RMSE (Wh)"],
+                             var_name="Evaluation", value_name="RMSE (Wh)")
+    baseline_chart = alt.Chart(plotdata).mark_bar().encode(
+        x=alt.X("Component:N", title=None), y=alt.Y("RMSE (Wh):Q", title="Endpoint RMSE (Wh)"),
+        color=alt.Color("Evaluation:N", title="Model comparison"), xOffset="Evaluation:N",
+        tooltip=["Component:N", "Evaluation:N", alt.Tooltip("RMSE (Wh):Q", format=".4f")]
+    ).properties(height=320)
+    st.markdown("#### Comparison with the time-only reference")
+    st.altair_chart(baseline_chart, width="stretch")
+    st.info("The validation is post-selection, same-machine leave-one-condition-out (LOCO). The table reports endpoint prediction errors, not measured energy savings. The baseline is the time-only linear reference.")
+    with st.expander("How to interpret uncertainty"):
+        st.write("The thesis reports bootstrap intervals for aggregate nested-model error. Those intervals are not individual-run prediction intervals and are not transferred to these final selected models. This DSS has no calibrated prediction interval for a new run.")
+    st.caption("Source: thesis Chapter 6, final model and baseline summary. The 10-algorithm page is a separate exploratory run-grouped benchmark.")
 
 # ───────────────────────── Research methodology ─────────────────────────
 elif page == "Research methodology":
